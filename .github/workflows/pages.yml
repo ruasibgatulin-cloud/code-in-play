@@ -1,0 +1,31 @@
+name: Publish Code in Play
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and verify original videos
+        run: |
+          mkdir -p public/media
+          cp index.html app.js style.css public/
+          cp Inter_*.ttf OFL.txt logo.svg minecraft.mp4 minecraft.webp python.webp public/media/
+          cat python.partaa python.partab python.partac > public/media/python.mp4
+          cd public/media
+          echo 'f5a2ddcfd16c0b0e1e76d995be14571fb2b5eadb5fb13357c0833e93e3ab7509  minecraft.mp4' | sha256sum -c -
+          echo '7f03b88cfa5b1ad15edec3a8ce679d49d38fab110bb8b1033244fce38c31ed8d  python.mp4' | sha256sum -c -
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deploy
